@@ -93,7 +93,7 @@
 												currentAuth.set(data.name, data.auth);
 											}
 											isReturn = true;
-											result = isHas && isAuth && data.auth >= 0 && data.auth <= 4;
+											result = isHas && isAuth && data.auth >= 0 && data.auth <= 4 && data.auth <= exe.auth;
 											break;
 										}
 										case "get": {
