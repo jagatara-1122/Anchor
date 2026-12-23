@@ -54,6 +54,7 @@
 										}
 									}
 									const isHas = current.has(data.name) && currentAuth.has(data.name);
+									const isAuth = currentAuth.has(data.name) && exe.auth >= currentAuth.get(data.name);
 									switch(data.mode) {
 										case "add": {
 											if(!isHas) {
@@ -65,14 +66,15 @@
 											break;
 										}
 										case "set": {
-											if(isHas && exe.auth >= currentAuth.get(data.name)) current.set(data.name, data.value);
+											if(isHas && isAuth) current.set(data.name, data.value);
 											isReturn = true;
 											result = isHas;
 											break;
 										}
 										case "set auth": {
-											if(isHas &&
-												exe.auth >= currentAuth.get(data.name) &&
+											if(
+												isHas &&
+												isAuth &&
 												data.auth >= 0 &&
 												data.auth <= 4
 											) {
@@ -98,7 +100,6 @@
 											break;
 										}
 										case "delete": {
-											const isAuth = exe.auth >= currentAuth.get(data.name);
 											isReturn = true;
 											result = {
 												data: isAuth ? current.delete(data.name) : false,
