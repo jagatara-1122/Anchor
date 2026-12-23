@@ -48,10 +48,12 @@
 									let current = this.connect_portal;
 									let currentAuth = this.connect_portal_auth;
 									for(i = 0; i < path.length; i++) {
-										if(current.has(path[i]) && currentAuth.has(path[i])) {
-											current = current.get(path[i]);
-											currentAuth = currentAuth.get(path[i]);
-										}
+										const isHas_current = current.has(path[i]);
+										const isHas_currentAuth = currentAuth.has(path[i]);
+										if(!isHas_current) current.set(path[i], new Map());
+										if(!isHas_currentAuth) currentAuth.set(path[i], new Map());
+										current = current.get(path[i]);
+										currentAuth = currentAuth.get(path[i]);
 									}
 									const isHas = current.has(data.name) && currentAuth.has(data.name);
 									const isAuth = currentAuth.has(data.name) && exe.auth >= currentAuth.get(data.name);
