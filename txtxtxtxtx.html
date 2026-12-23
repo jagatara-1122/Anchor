@@ -98,10 +98,11 @@
 											break;
 										}
 										case "delete": {
+											const isAuth = exe.auth >= currentAuth.get(data.name);
 											isReturn = true;
 											result = {
-												data: exe.auth >= currentAuth.get(data.name) ? current.delete(data.name) : false,
-												auth: exe.auth >= currentAuth.get(data.name) ? currentAuth.delete(data.name) : false
+												data: isAuth ? current.delete(data.name) : false,
+												auth: isAuth ? currentAuth.delete(data.name) : false
 											};
 											break;
 										}
