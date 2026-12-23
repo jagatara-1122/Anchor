@@ -107,7 +107,7 @@
 										}
 										case "get child": {
 											isReturn = true;
-											result = isAuth ? current.keys() : [];
+											result = isAuth ? [...current.keys()] : [];
 											break;
 										}
 										case "has": {
