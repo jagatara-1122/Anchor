@@ -54,6 +54,7 @@
 										if(!isHas_currentAuth) currentAuth.set(path[i], new Map());
 										current = current.get(path[i]);
 										currentAuth = currentAuth.get(path[i]);
+										if(current instanceof Map) break;
 									}
 									const isHas = current.has(data.name) && currentAuth.has(data.name);
 									const isAuth = currentAuth.has(data.name) && (currentAuth.get(data.name) instanceof Map || exe.auth >= currentAuth.get(data.name));
@@ -103,17 +104,17 @@
 										}
 										case "get auth": {
 											isReturn = true;
-											result = currentAuth.get(data.name);
+											result = isAuth ? currentAuth.get(data.name) : 0;
 											break;
 										}
 										case "get child": {
 											isReturn = true;
-											result = isAuth ? [...current.keys()] : [];
+											result = current instanceof Map ? [...current.keys()] : [] ;
 											break;
 										}
 										case "has": {
 											isReturn = true;
-											result = isHas;
+											result = isAuth ? isHas : false;
 											break;
 										}
 										case "delete": {
