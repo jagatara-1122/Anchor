@@ -97,12 +97,17 @@
 										}
 										case "get": {
 											isReturn = true;
-											result = current.get(data.name);
+											result = isAuth ? current.get(data.name) : undefined;
 											break;
 										}
 										case "get auth": {
 											isReturn = true;
 											result = currentAuth.get(data.name);
+											break;
+										}
+										case "get child": {
+											isReturn = true;
+											result = isAuth ? current.keys() : [];
 											break;
 										}
 										case "has": {
