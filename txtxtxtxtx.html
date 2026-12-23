@@ -70,7 +70,7 @@
 										case "set": {
 											if(isHas && isAuth) current.set(data.name, data.value);
 											isReturn = true;
-											result = isHas;
+											result = isHas && isAuth;
 											break;
 										}
 										case "set auth": {
@@ -83,7 +83,7 @@
 												currentAuth.set(data.name, data.auth);
 											}
 											isReturn = true;
-											result = isHas;
+											result = isHas && isAuth && data.auth >= 0 && data.auth <= 4;
 											break;
 										}
 										case "get": {
