@@ -100,8 +100,8 @@
 										case "delete": {
 											isReturn = true;
 											result = {
-												data: current.delete(data.name),
-												auth: currentAuth.delete(data.name)
+												data: exe.auth >= currentAuth.get(data.name) ? current.delete(data.name) : false,
+												auth: exe.auth >= currentAuth.get(data.name) ? currentAuth.delete(data.name) : false
 											};
 											break;
 										}
