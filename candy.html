@@ -56,12 +56,21 @@
 										currentAuth = currentAuth.get(path[i]);
 									}
 									const isHas = current.has(data.name) && currentAuth.has(data.name);
-									const isAuth = currentAuth.has(data.name) && exe.auth >= currentAuth.get(data.name);
+									const isAuth = currentAuth.has(data.name) && (currentAuth.get(data.name) instanceof Map || exe.auth >= currentAuth.get(data.name));
 									switch(data.mode) {
 										case "add": {
 											if(!isHas) {
 												current.set(data.name, data.value);
 												currentAuth.set(data.name, exe.auth);
+											}
+											isReturn = true;
+											result = !isHas;
+											break;
+										}
+										case "add directory": {
+											if(!isHas) {
+												current.set(data.name, new Map());
+												currentAuth.set(data.name, new Map());
 											}
 											isReturn = true;
 											result = !isHas;
