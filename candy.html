@@ -54,7 +54,7 @@
 										if(!isHas_currentAuth) currentAuth.set(path[i], new Map());
 										current = current.get(path[i]);
 										currentAuth = currentAuth.get(path[i]);
-										if(current instanceof Map) break;
+										if(!(current instanceof Map)) break;
 									}
 									const isHas = current.has(data.name) && currentAuth.has(data.name);
 									const isAuth = currentAuth.has(data.name) && (currentAuth.get(data.name) instanceof Map || exe.auth >= currentAuth.get(data.name));
