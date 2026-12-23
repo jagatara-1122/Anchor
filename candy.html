@@ -35,7 +35,7 @@
 					}
 				}
 				setup(src, auth) {
-					const exe = this.execution(src, auth);
+					const exe = auth === undefined ? src : this.execution(src, auth);
 					if(exe.auth >= 0 && exe.auth <= 4) {
 						exe.worker.onmessage = (event) => {
 							const data = event.data;
@@ -130,7 +130,7 @@
 								case "script": {// utility
 									switch(data.mode) {
 										case "add": {// script add
-											if(exe.auth !== 4 || (data.auth >= 0 && data.auth <= 4) break;
+											if(exe.auth !== 4 || (data.auth >= 0 && data.auth <= 4)) break;
 											const ok = this.scripts.get(data.name) === undefined;
 											isReturn = true;
 											result = ok;
