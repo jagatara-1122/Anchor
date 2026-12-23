@@ -130,7 +130,7 @@
 								case "script": {// utility
 									switch(data.mode) {
 										case "add": {// script add
-											if(exe.auth !== 4 || (data.auth >= 0 && data.auth <= 4)) break;
+											if(exe.auth !== 4 || !(data.auth >= 0 && data.auth <= 4)) break;
 											const ok = this.scripts.get(data.name) === undefined;
 											isReturn = true;
 											result = ok;
