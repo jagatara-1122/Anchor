@@ -138,7 +138,7 @@
 											try {
 												result =  exe.auth >= this.scripts[data.name].auth ? this.scripts[data.name].script(...data.arg) : undefined;
 											}catch (err) { 
-												result = err;
+												result = undefined;
 											}
 											break;
 										}
