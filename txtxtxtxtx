@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>簡易</title>
+	</head>
+	<body>
+		<script>
+			class J {
+				constructor() {
+					this.connect_portal = new Map;
+					this.connect_portal_auth = new Map;
+					this.scripts = {};
+				}
+				execution(src, auth = 0b00) {
+					if(auth >= 0 && auth <= 4) {
+						const srcBlob =  new Blob([src], { type: "application/javascript" });
+						const srcURL = URL.createObjectURL(srcBlob);
+						const srcWork = new Worker(srcURL);
+						return {
+							worker: srcWork,
+							url: srcURL,
+							auth: auth
+						};
+					}else {
+						console.log("auth err");
+						const emptyBlob = new Blob([""], { type: "application/javascript"});
+						const emptyURL = URL.createObjectURL(emptyBlob);
+						return {
+							worker: new Worker(emptyURL),	
+							url: emptyURL,
+							auth: 0x00
+						};
+					}
+				}
+				setup(src, auth) {
+					const exe = this.execution(src, auth);
+					if(exe.auth >= 0 && exe.auth <= 4) {
+						exe.worker.onmessage = (event) => {
+							const data = event.data;
+							let isReturn = false;
+							let result = undefined;
+							switch(data.opc) {
+								case "connect_portal": {//connect portal
+									const path = data.path.split("/");
+									let i;
+									let current = this.connect_portal;
+									let currentAuth = this.connect_portal_auth;
+									for(i = 0; i < path.length; i++) {
+										if(current.has(path[i]) && currentAuth.has(path[i])) {
+											current = current.get(path[i]);
+											currentAuth = currentAuth.get(path[i]);
+										}
+									}
+									const isHas = current.has(data.name) && currentAuth.has(data.name);
+									switch(data.mode) {
+										case "add": {
+											if(!isHas) {
+												current.set(data.name, data.value);
+												currentAuth.set(data.name, exe.auth);
+											}
+											isReturn = true;
+											result = !isHas;
+											break;
+										}
+										case "set": {
+											if(isHas && exe.auth >= currentAuth.get(data.name)) current.set(data.name, data.value);
+											isReturn = true;
+											result = isHas;
+											break;
+										}
+										case "set auth": {
+											if(isHas &&
+												exe.auth >= currentAuth.get(data.name) &&
+												data.auth >= 0 &&
+												data.auth <= 4
+											) {
+												currentAuth.set(data.name, data.auth);
+											}
+											isReturn = true;
+											result = isHas;
+											break;
+										}
+										case "get": {
+											isReturn = true;
+											result = current.get(data.name);
+											break;
+										}
+										case "get auth": {
+											isReturn = true;
+											result = currentAuth.get(data.name);
+											break;
+										}
+										case "has": {
+											isReturn = true;
+											result = isHas;
+											break;
+										}
+										case "delete": {
+											isReturn = true;
+											result = {
+												data: current.delete(data.name),
+												auth: currentAuth.delete(data.name)
+											};
+											break;
+										}
+									}
+									break;
+								}
+								case "script": {// utility
+									switch(data.mode) {
+										case "add": {// script add
+											if(exe.auth !== 4) break;
+											const ok = this.scripts[data.name] == undefined;
+											isReturn = true;
+											result = ok;
+											if(ok) {
+												this.scripts[data.name] = {
+													script: new Function(...data.arg),
+													auth: data.auth
+												};
+											}
+											break;
+										}
+										case "delete": {// script delete
+											if(exe.auth !== 4) break;
+											isReturn = true;
+											result = delete this.scripts[data.name];
+											break;
+										}
+										case "call": {// script call
+											isReturn = true;
+											try {
+												result =  exe.auth >= this.scripts[data.name].auth ? this.scripts[data.name].script(...data.arg) : undefined;
+											}catch (err) { 
+												result = err;
+											}
+											break;
+										}
+										default: {// empty
+											break;
+										}
+									}
+									break;
+								}
+								default: {// default
+									switch(data.mode) {
+										case "ketchup": {// BBQ sauce
+											isReturn = true;
+											result = "mustard";
+											break;
+										}
+										default: {// empty
+											break;
+										}
+									}
+								}
+							}
+							if(isReturn) exe.worker.postMessage({
+								data: result,
+								context: data.context
+							});
+						}
+						exe.worker.onerror = (err) => {
+							console.error("work err - ", err.message);
+						};
+					}
+					return exe;
+				}
+				kill(process, auth) {
+					if(auth < process.auth) return;
+					process.worker.terminate();
+					URL.revokeObjectURL(process.url);
+				}
+			}
+		</script>
+	</body>
+</html>
