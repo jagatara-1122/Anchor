@@ -7,6 +7,29 @@
 	</head>
 	<body>
 		<script>
+			class CandyProcess {
+				constructor(src, auth = 0) {
+					if(auth >= 0 && auth <= 4) {
+						const srcBlob =  new Blob([src], { type: "application/javascript" });
+						const srcURL = URL.createObjectURL(srcBlob);
+						const srcWork = new Worker(srcURL);
+						return {
+							worker: srcWork,
+							url: srcURL,
+							auth: auth
+						};
+					}else {
+						console.log("auth err");
+						const emptyBlob = new Blob([""], { type: "application/javascript"});
+						const emptyURL = URL.createObjectURL(emptyBlob);
+						return {
+							worker: new Worker(emptyURL),	
+							url: emptyURL,
+							auth: 0
+						};
+					}
+				}
+			}
 			class Candy {
 				constructor() {
 					this.connect_portal = {
@@ -24,30 +47,10 @@
 					this.scripts = new Map();
 				}
 				execution(src, auth = 0) {
-					if(auth >= 0 && auth <= 4) {
-						const srcBlob =  new Blob([src], { type: "application/javascript" });
-						const srcURL = URL.createObjectURL(srcBlob);
-						const srcWork = new Worker(srcURL);
-						return {
-							worker: srcWork,
-							url: srcURL,
-							auth: auth,
-							keyword: true
-						};
-					}else {
-						console.log("auth err");
-						const emptyBlob = new Blob([""], { type: "application/javascript"});
-						const emptyURL = URL.createObjectURL(emptyBlob);
-						return {
-							worker: new Worker(emptyURL),	
-							url: emptyURL,
-							auth: 0,
-							keyword: true
-						};
-					}
+					return new CandyProcess(src, auth);
 				}
-				setup(src, auth) {
-					const exe = src.keyword ? src : this.execution(src, auth);
+				setup(src, auth = 0) {
+					const exe = src instanceof CandyProcess ? src : this.execution(src, auth);
 					if(exe.auth >= 0 && exe.auth <= 4) {
 						exe.worker.onmessage = (event) => {
 							const data = event.data;
