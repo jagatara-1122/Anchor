@@ -8,27 +8,19 @@
 	<body>
 		<script>
 			class CandyProcess {
-				constructor(src, auth = 0) {
-					if(auth >= 0 && auth <= 4) {
-						const srcBlob =  new Blob([src], { type: "application/javascript" });
-						const srcURL = URL.createObjectURL(srcBlob);
-						const srcWork = new Worker(srcURL);
-						return {
-							worker: srcWork,
-							url: srcURL,
-							auth: auth
-						};
-					}else {
-						console.log("auth err");
-						const emptyBlob = new Blob([""], { type: "application/javascript"});
-						const emptyURL = URL.createObjectURL(emptyBlob);
-						return {
-							worker: new Worker(emptyURL),	
-							url: emptyURL,
-							auth: 0
-						};
-					}
+				constructor(source, processAuth = 0) {
+					const normal = (processAuth >= 0 && processAuth <= 4);
+					const auth = normal ? processAuth : 0;
+					const src = normal ? source : "";
+					if(!(processAuth >= 0 && processAuth <= 4)) console.log("auth err");
+					const srcBlob =  new Blob([src], { type: "application/javascript" });
+					const srcURL = URL.createObjectURL(srcBlob);
+					const srcWork = new Worker(srcURL);
+					this.worker = srcWork;
+					this.url = srcURL;
+					this.auth = auth;
 				}
+				
 			}
 			class Candy {
 				constructor() {
