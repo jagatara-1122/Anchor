@@ -3,17 +3,27 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>WIP: Candy - OSもどき</title>
+		<title>WIP - Candy</title>
 	</head>
 	<body>
 		<script>
 			class Candy {
 				constructor() {
-					this.connect_portal = new Map();
-					this.connect_portal_auth = new Map();
+					this.connect_portal = {
+						type: "directory",
+						data: new Map([[
+							"",
+							{
+								type: "directory",
+								data: new Map(),
+								auth: 0
+							}
+						]]),
+						auth: 0
+					};
 					this.scripts = new Map();
 				}
-				execution(src, auth = 0b00) {
+				execution(src, auth = 0) {
 					if(auth >= 0 && auth <= 4) {
 						const srcBlob =  new Blob([src], { type: "application/javascript" });
 						const srcURL = URL.createObjectURL(srcBlob);
@@ -21,7 +31,8 @@
 						return {
 							worker: srcWork,
 							url: srcURL,
-							auth: auth
+							auth: auth,
+							keyword: true
 						};
 					}else {
 						console.log("auth err");
@@ -30,12 +41,13 @@
 						return {
 							worker: new Worker(emptyURL),	
 							url: emptyURL,
-							auth: 0b00
+							auth: 0,
+							keyword: true
 						};
 					}
 				}
 				setup(src, auth) {
-					const exe = auth === undefined ? src : this.execution(src, auth);
+					const exe = src.keyword ? src : this.execution(src, auth);
 					if(exe.auth >= 0 && exe.auth <= 4) {
 						exe.worker.onmessage = (event) => {
 							const data = event.data;
@@ -46,70 +58,86 @@
 									const path = data.path.split("/");
 									let i;
 									let current = this.connect_portal;
-									let currentAuth = this.connect_portal_auth;
+									let broken = false;
 									for(i = 0; i < path.length; i++) {
-										const isHas_current = current.has(path[i]);
-										const isHas_currentAuth = currentAuth.has(path[i]);
-										if(!isHas_current) current.set(path[i], new Map());
-										if(!isHas_currentAuth) currentAuth.set(path[i], new Map());
-										current = current.get(path[i]);
-										currentAuth = currentAuth.get(path[i]);
-										if(!(current instanceof Map)) break;
+										if(exe.auth < current.auth) {
+											broken = true;
+											break;
+										}
+										const isHas = current.data.has(path[i]);
+										if(isHas) {
+											current = current.data.get(path[i]);
+										}else {
+											broken = true;
+											break;
+										}
+										if(exe.auth < current.auth || !(current.data instanceof Map && current.type === "directory")) {
+											broken = true;
+											break;
+										}
 									}
-									const isHas = current.has(data.name) && currentAuth.has(data.name);
-									const isAuth = currentAuth.has(data.name) && (currentAuth.get(data.name) instanceof Map || exe.auth >= currentAuth.get(data.name));
+									if(broken) break;
+									const targetAuth = exe.auth >= (current.data.has(data.name) ? current.data.get(data.name).auth : 4);
+									const isHas = current.data.has(data.name);
+									const isAuth = exe.auth >= current.auth;
+									const authored = isHas && isAuth && targetAuth;
 									switch(data.mode) {
 										case "add": {
-											if(!isHas) {
-												current.set(data.name, data.value);
-												currentAuth.set(data.name, exe.auth);
+											if(!isHas && isAuth) {
+												current.data.set(data.name, {
+													type: "data",
+													data: data.value,
+													auth: exe.auth
+												});
 											}
 											isReturn = true;
-											result = !isHas;
+											result = !isHas && isAuth;
 											break;
 										}
 										case "add directory": {
-											if(!isHas) {
-												current.set(data.name, new Map());
-												currentAuth.set(data.name, new Map());
+											if(!isHas && isAuth) {
+												current.data.set(data.name, {
+													type: "directory",
+													data: new Map(),
+													auth: exe.auth
+												});											
 											}
 											isReturn = true;
-											result = !isHas;
+											result = !isHas && isAuth;
 											break;
 										}
 										case "set": {
-											if(isHas && isAuth) current.set(data.name, data.value);
+											if(authored) current.data.get(data.name).data = data.value;
 											isReturn = true;
-											result = isHas && isAuth;
+											result = authored;
 											break;
 										}
 										case "set auth": {
 											if(
-												isHas &&
-												isAuth &&
+												authored &&
 												data.auth >= 0 &&
 												data.auth <= 4 &&
 												data.auth <= exe.auth
 											) {
-												currentAuth.set(data.name, data.auth);
+												current.data.get(data.name).auth = data.auth;
 											}
 											isReturn = true;
-											result = isHas && isAuth && data.auth >= 0 && data.auth <= 4 && data.auth <= exe.auth;
+											result = authored && data.auth >= 0 && data.auth <= 4 && data.auth <= exe.auth;
 											break;
 										}
 										case "get": {
 											isReturn = true;
-											result = isAuth ? current.get(data.name) : undefined;
+											result = authored ? current.data.get(data.name).data : undefined;
 											break;
 										}
 										case "get auth": {
 											isReturn = true;
-											result = isAuth ? currentAuth.get(data.name) : 0;
+											result = authored ? current.data.get(data.name).auth : 0;
 											break;
 										}
 										case "get child": {
 											isReturn = true;
-											result = current instanceof Map ? [...current.keys()] : [] ;
+											result = isAuth && current.type === "directory" && (current.data instanceof Map) ? [...current.data.keys()] : [] ;
 											break;
 										}
 										case "has": {
@@ -119,10 +147,7 @@
 										}
 										case "delete": {
 											isReturn = true;
-											result = {
-												data: isAuth ? current.delete(data.name) : false,
-												auth: isAuth ? currentAuth.delete(data.name) : false
-											};
+											result = authored ? current.data.delete(data.name) : false;
 											break;
 										}
 									}
@@ -195,7 +220,7 @@
 					}
 					return exe;
 				}
-				kill(process, auth) {
+				kill(process, auth = 0) {
 					if(auth < process.auth) return;
 					process.worker.terminate();
 					URL.revokeObjectURL(process.url);
