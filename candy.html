@@ -23,17 +23,21 @@
 				
 			}
 			class Candy {
-				constructor() {
-					this.connect_portal = {
-						type: "directory",
-						data: new Map([[
-							"",
+				constructor(connect_portal_roots = [""]) {
+					let roots = [];
+					for(let i = 0; i < connect_portal_roots.length; i++) {
+						roots.push([
+							connect_portal_roots[i],
 							{
 								type: "directory",
 								data: new Map(),
 								auth: 0
 							}
-						]]),
+						]);
+					}
+					this.connect_portal = {
+						type: "directory",
+						data: new Map(roots),
 						auth: 0
 					};
 					this.scripts = new Map();
