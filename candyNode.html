@@ -19,15 +19,16 @@
 						case "o": // operator
 						case "operator": {// operator
 							this.type = "operator";
-							let roots = new CandyNode("directory", {auth: metaData_auth});
+							let roots = [];
 							for(let i = 0; i < metaData_roots.length; i++) {
-								roots.addData(
+								roots.push([
 									metaData_roots[i],
-									new CandyNode("directory", {auth: metaData_auth}),
-									metaData_auth
-								);
+									new CandyNode("directory",
+										{auth: metaData_auth }
+									)
+								]);
 							}
-							this.data = roots;
+							this.data = new Map(roots);
 							this.auth = metaData_auth;
 							break;
 						}
