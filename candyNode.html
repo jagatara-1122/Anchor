@@ -229,7 +229,7 @@
 				getNodeByArrayedPath(path = [], auth = 0) {
 					if(this.type !== "operator") return undefined;
 					let i = 0;
-					let current = this.data;
+					let current = this;
 					for(i = 0; i < path.length; i++) {
 						const data = (current instanceof CandyNode
 							? current.getNode(path[i], auth)
@@ -238,7 +238,7 @@
 								: undefined
 							)
 						);
-						 current = data;
+						current = data;
 						if(current === undefined) break;
 					}
 					return current;
