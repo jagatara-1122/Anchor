@@ -158,7 +158,7 @@ Movement.prototype.addListener = function(name , movementListener = new Movement
  * @param {pc.Entity} entityData - targetEntity
  * @param {function(Object): struct} event? - func
  * @param {pc.Vec3} vector? - moveVector
- * @param {{teleport?: boolean, velocity?: boolean, velocity?: boolean, deltatime?: boolean, occur?: boolean, local?: boolean, normalize?: boolean, customVector?: boolean}} moveOption? - option
+ * @param {{teleport?: boolean, velocity?: boolean, deltatime?: boolean, occur?: boolean, local?: boolean, normalize?: boolean, customVector?: boolean}} moveOption? - option
  * @param {state} state? - object 
  * @param {any} context? contextMatching
  */
