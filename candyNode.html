@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>WIP - CandyNode</title>
+	</head>
+	<body>
+		<script>
+			class CandyNode {
+				constructor(type = "directory", input = {auth: 0}) {
+					let {
+						data: metaData_data = undefined,
+						auth: metaData_auth = 0,
+						roots: metaData_roots = []
+					} = input;
+					if(metaData_auth < 0) type = "blank";
+					switch(type) {
+						case "o": // operator
+						case "operator": {// operator
+							this.type = "operator";
+							let roots = new CandyNode("directory", {auth: metaData_auth});
+							for(let i = 0; i < metaData_roots.length; i++) {
+								roots.addData(
+									metaData_roots[i],
+									new CandyNode("directory", {auth: metaData_auth}),
+									metaData_auth
+								);
+							}
+							this.data = roots;
+							this.auth = metaData_auth;
+							break;
+						}
+						case "n": // node
+						case "nd": // node
+						case "node": {// node
+							this.type = "node";
+							this.data = metaData_data;
+							this.auth = metaData_auth;
+							break;
+						}
+						case "d": //directory
+						case "dir": // directory
+						case "directory": {// directory
+							this.type = "directory";
+							this.data = new Map();
+							this.auth = metaData_auth;
+							break;
+						}
+						case "ketchup": {// BBQ sauce
+							this.type = "Worcester sauce";
+							this.data = "mustard";
+							this.auth = metaData_auth;
+							break;
+						}
+						default: {// blank
+							this.type = "blank";
+							this.data = undefined;
+							this.auth = 0;
+							break;
+						}
+					}
+				}
+				getNode(name, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						!this.data.has(name)
+					) return undefined;
+					const data = this.data.get(name);
+					const isNodeInstance = data instanceof CandyNode;
+					const isAuth = auth >= this.auth && auth >= (isNodeInstance ? data.auth : 0);
+					if(isAuth) {
+						return data;
+					}else return undefined;
+				}
+				getData(name, auth = 0) {
+					const node = this.getNode(name, auth);
+					return node instanceof CandyNode ? node.data : node;
+				}
+				delData(name, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						!this.data.has(name)
+					) return false;
+					const data = this.data.get(name);
+					const isNodeInstance = data instanceof CandyNode;
+					const isAuth = auth >= this.auth && auth >= (isNodeInstance ? data.auth : 0);
+					return isAuth ? this.data.delete(name) : false;
+				}
+				renameData(beforeName, afterName, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						!this.data.has(beforeName) ||
+						this.data.has(afterName)
+					) return false;
+					const data = this.data.get(beforeName);
+					const isNodeInstance = data instanceof CandyNode;
+					const isAuth = auth >= this.auth && auth >= (isNodeInstance ? data.auth : 0);
+					if(isAuth) {
+						this.data.set(afterName, this.data.get(beforeName));
+						return this.data.delete(beforeName);
+					}else return false;
+				}
+				retypeData(name, type, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						auth < this.auth ||
+						!this.data.has(name)
+					) return false;
+					const data = this.data.get(name);
+					const isNodeInstance = data instanceof CandyNode;
+					if(
+						!isNodeInstance ||
+						auth < data.auth
+					) return false;
+					let success = true;
+					switch(type) {
+						case "n": // node
+						case "nd": // node
+						case "node": {// node
+							data.type = "node";
+							break;
+						}
+						case "d": // directory
+						case "dir": // directory
+						case "directory": {// directory
+							if(data.data instanceof Map) {
+								data.type = "directory";
+							}else success = false;
+							break;
+						}
+						case "ketchup": {// BBQ sauce
+							if(data.data === "mustard") {
+								data.type = "Worcester sauce";
+							}else success = false;
+							break;
+						}
+						default: {
+							if(data.data === undefined) {
+								data.type = "blank";
+							}else success = false;
+							break;
+						}
+					}
+					return success;
+				}
+				reauthData(name, afterAuth = 0, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						!this.data.has(name)
+					) return false;
+					const data = this.data.get(name);
+					const isNodeInstance = data instanceof CandyNode;
+					if(!isNodeInstance) return false;
+					const isAuth = (
+						auth >= this.auth &&
+						auth >= afterAuth &&
+						auth >= data.auth &&
+						afterAuth >= 0
+					);
+					if(isAuth) {
+						data.auth = afterAuth;
+						return true;
+					}else return false;
+				}
+				addData(name, data, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						this.data.has(name) ||
+						(data instanceof CandyNode && data.type === "operator")
+					) return false;
+					const isNodeInstance = data instanceof CandyNode;
+					const isAuth = auth >= this.auth && auth >= (isNodeInstance ? data.auth : 0);
+					if(isAuth) {
+						this.data.set(name, data);
+						return true;
+					}else return false;
+				}
+				setData(name, data, auth = 0) {
+					if(
+						!(
+							this.type == "directory" ||
+							this.type == "operator"
+						) ||
+						!this.data.has(name) ||
+						(data instanceof CandyNode && data.type === "operator")
+					) return false;
+					const target = this.data.get(name);
+					const isNodeInstance = data instanceof CandyNode;
+					const isAuth = (
+						auth >= this.auth &&
+						auth >= (isNodeInstance ? data.auth : 0) &&
+						auth >= (target instanceof CandyNode? target.auth : 0)
+					);
+					if(target instanceof CandyNode && target.type !== "node") return false;
+					if(isAuth) {
+						const setData = isNodeInstance ? data.data : data;
+						if(target instanceof CandyNode) {
+							target.data = setData;
+						}else {
+							this.data.set(name, setData);
+						}
+						return true;
+					}else return false;
+				}
+				reauthThis(afterAuth = 0, auth = 0) {
+					const success = auth >= this.auth && auth >= afterAuth && afterAuth >= 0;
+					if(success) this.auth = afterAuth;
+					return success
+				}
+				getNodeByArrayedPath(path = [], auth = 0) {
+					if(this.type !== "operator") return undefined;
+					let i = 0;
+					let current = this.data;
+					for(i = 0; i < path.length; i++) {
+						const data = (current instanceof CandyNode
+							? current.getNode(path[i], auth)
+							: (current instanceof Map
+								? current.get(path[i])
+								: undefined
+							)
+						);
+						 current = data;
+						if(current === undefined) break;
+					}
+					return current;
+				}
+				get(path = "", auth = 0, split = "/") {
+					const arrayedPath = path.split(split);
+					return this.getNodeByArrayedPath(arrayedPath, auth);
+				}
+				reauth(path = "", afterAuth = 0, auth = 0, split = "/") {
+					const arrayedPath = path.split(split);
+					const name = arrayedPath.pop();
+					const target = this.getNodeByArrayedPath(arrayedPath, auth);
+					if(target instanceof CandyNode) {
+						return target.reauthData(name, afterAuth, auth);
+					}else if(target instanceof Map) {
+						if(!target.has(name)) return false;
+						const data = target.get(name);
+						if(data instanceof CandyNode) {
+							return data.reauthThis(afterAuth, auth);
+						}else return false;
+					}else return false;
+				}
+				add(path = "", data = undefined, auth = 0, split = "/") {
+					const arrayedPath = path.split(split);
+					const name = arrayedPath.pop();
+					const target = this.getNodeByArrayedPath(arrayedPath, auth);
+					if(target instanceof CandyNode) {
+						return target.addData(name, data, auth);
+					}else if(target instanceof Map) {
+						if(target.has(name)) return false;
+						target.set(name, data);
+						return true;
+					}else return false;
+				}
+				set(path = "", data = undefined, auth = 0, split = "/") {
+					if(data instanceof CandyNode && data.type === "operator") return false;
+					const arrayedPath = path.split(split);
+					const name = arrayedPath.pop();
+					const target = this.getNodeByArrayedPath(arrayedPath, auth);
+					if(target instanceof CandyNode) {
+						return target.setData(name, data, auth);
+					}else if(target instanceof Map) {
+						if(!target.has(name)) return false;
+						const beforeData = target.get(name);
+						const isNodeInstance = beforeData instanceof CandyNode;
+						const isAuth = (isNodeInstance
+							? (
+								auth >= beforeData.auth &&
+								beforeData.type === "node"
+							)
+							: true
+						);
+						if(isNodeInstance) {
+							const setData = (data instanceof CandyNode
+								? data.data
+								: data
+							);
+							if(isAuth) beforeData.data = setData;
+							return isAuth;
+						}target.set(name, data);
+						return true;
+					}else return false;
+				}
+				del(path = "", auth = 0, split = "/") {
+					const arrayedPath = path.split(split);
+					const name = arrayedPath.pop();
+					const target = this.getNodeByArrayedPath(arrayedPath, auth);
+					if(target instanceof CandyNode) {
+						return target.delData(name, auth);
+					}else if(target instanceof Map) {
+						if(!target.has(name)) return false;
+						const data = target.get(name);
+						if(
+							data instanceof CandyNode &&
+							auth < data.auth
+						) return false;
+						return target.delete(name);
+					}else return false;
+				}
+			}
+		</script>
+	</body>
+</html>
